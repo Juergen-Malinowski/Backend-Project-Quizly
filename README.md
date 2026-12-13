@@ -117,6 +117,7 @@ brew install deno
   - [Manual Smoke Test](#manual-smoke-test)
   - [Current Test Counts - 61 Tests](#current-test-counts---61-tests)
 - [Current Implementation Status](#current-implementation-status)
+- [Hetzner Server Restart and Reactivation](#hetzner-server-restart-and-reactivation)
 
 ## Project Structure
 
@@ -564,3 +565,25 @@ Implemented so far:
 - Whisper service tests for model loading and transcript extraction
 - Gemini service tests for prompt handling, JSON parsing and generated quiz validation
 - successful manual smoke test for `POST /api/quizzes/` with real YouTube extraction, Whisper transcription and Gemini quiz generation
+
+## Hetzner Server Restart and Reactivation
+
+**Status (2026-12-13): intentionally disabled.** YouTube audio extraction from the Hetzner server no longer works reliably. Quizly remains installed; project files, database and Nginx configuration are retained.
+
+The Gunicorn service was stopped and its automatic startup disabled:
+
+```bash
+sudo systemctl disable --now quizly.service
+```
+
+A regular Hetzner server reboot must leave Quizly inactive and disabled. No action is required to keep it disabled.
+
+Only when Quizly is explicitly intended to return to operation, reactivate the service on Hetzner:
+
+```bash
+sudo systemctl enable --now quizly.service
+systemctl is-active quizly.service
+systemctl is-enabled quizly.service
+```
+
+Expected service states after reactivation: `active` and `enabled`. Verify YouTube-based quiz generation separately; restarting the service does not resolve the YouTube extraction issue.
